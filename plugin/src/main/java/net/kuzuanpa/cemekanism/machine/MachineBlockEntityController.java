@@ -107,10 +107,6 @@ public final class MachineBlockEntityController extends BlockEntityController {
             }
             MachineBlockEntityController.this.gridDemand = m.blueprint().logic() == null ? m.maxEnergyPerTick()
                     : Math.max(0, m.blueprint().logic().energyDemand(m));
-            if (MachineBlockEntityController.this.windRotor != null
-                    && MachineBlockEntityController.this.windRotor.active()) {
-                return true;
-            }
             if (MachineBlockEntityController.this.energyCore != null) {
                 // 储量变化必须能在休眠后唤醒；核心本身也按游戏刻持续旋转。
                 return true;
@@ -124,9 +120,6 @@ public final class MachineBlockEntityController extends BlockEntityController {
             MachineBlockEntityController.this.feedInfusion();
             boolean dumping = MachineBlockEntityController.this.machine.hasDumpWork();
             long joules = MachineBlockEntityController.this.machine.tick();
-            if (MachineBlockEntityController.this.windRotor != null) {
-                MachineBlockEntityController.this.windRotor.tick();
-            }
             if (MachineBlockEntityController.this.energyCore != null) {
                 MachineBlockEntityController.this.energyCore.tick();
             }
@@ -527,7 +520,7 @@ public final class MachineBlockEntityController extends BlockEntityController {
             this.registered = true;
         }
         if (this.windRotor != null) {
-            this.windRotor.spawn();
+            this.windRotor.start();
         }
         if (this.energyCore != null) {
             this.energyCore.spawn();
@@ -567,7 +560,7 @@ public final class MachineBlockEntityController extends BlockEntityController {
             this.plugin.radiation(world).unregister(this.taskId);
         }
         if (this.windRotor != null) {
-            this.windRotor.remove();
+            this.windRotor.stop();
         }
         if (this.energyCore != null) {
             this.energyCore.remove();
@@ -593,7 +586,7 @@ public final class MachineBlockEntityController extends BlockEntityController {
             this.plugin.radiation(world).unregister(this.taskId);
         }
         if (this.windRotor != null) {
-            this.windRotor.remove();
+            this.windRotor.stop();
         }
         if (this.energyCore != null) {
             this.energyCore.remove();
